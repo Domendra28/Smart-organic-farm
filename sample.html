@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT-Powered Farm Intelligence</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: #f5f5f0;
+      background-image: 
+        linear-gradient(rgba(200, 200, 200, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200, 200, 200, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header Section */
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #d4f4dd;
+      color: #2d5f3f;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .badge::before {
+      content: '✓';
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      background: #4ade80;
+      color: white;
+      border-radius: 50%;
+      font-size: 10px;
+      line-height: 16px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 48px;
+      color: #1a1a1a;
+      margin-bottom: 20px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #6b6b6b;
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 120px;
+      background: rgba(200, 230, 201, 0.3);
+      border-radius: 50%;
+      transform: translate(40%, -40%);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .icon-wrapper {
+      width: 56px;
+      height: 56px;
+      background: #c8e6c9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .icon {
+      width: 28px;
+      height: 28px;
+      stroke: #2d5f3f;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: #6b6b6b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card-value {
+      font-size: 36px;
+      color: #1a1a1a;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card-status {
+      display: inline-block;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    .status-optimal {
+      background: #d4f4dd;
+      color: #2d5f3f;
+    }
+
+    .status-good {
+      background: #d4f4dd;
+      color: #2d5f3f;
+    }
+
+    .status-balanced {
+      background: #d4f4dd;
+      color: #2d5f3f;
+    }
+
+    .status-online {
+      background: #d4f4dd;
+      color: #2d5f3f;
+    }
+
+    /* System Status Card */
+    .system-status {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin-bottom: 40px;
+    }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .status-title {
+      font-size: 24px;
+      color: #1a1a1a;
+      font-weight: 700;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #d4f4dd;
+      color: #2d5f3f;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .status-subtitle {
+      color: #9ca3af;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    .progress-item {
+      margin-bottom: 24px;
+    }
+
+    .progress-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 15px;
+      color: #6b6b6b;
+      font-weight: 500;
+    }
+
+    .progress-value {
+      font-size: 15px;
+      color: #1a1a1a;
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #f3f4f6;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a5d6a7, #81c784);
+      border-radius: 4px;
+      transition: width 1s ease-out;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 32px;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-value {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="badge">Real-Time Monitoring</div>
+      <h1>IoT-Powered Farm Intelligence</h1>
+      <p class="subtitle">Our advanced sensor network monitors every aspect of crop health in real-time, ensuring optimal growing conditions and delivering data-driven insights for the highest quality organic produce.</p>
+    </div>
+
+    <!-- Sensor Cards -->
+    <div class="cards-grid">
+      <div class="card">
+        <div class="icon-wrapper">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+          </svg>
+        </div>
+        <div class="card-label">Temperature</div>
+        <div class="card-value" id="temperature">24°C</div>
+        <span class="card-status status-optimal">● Optimal</span>
+      </div>
+
+      <div class="card">
+        <div class="icon-wrapper">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+        </div>
+        <div class="card-label">Soil Moisture</div>
+        <div class="card-value" id="soilMoisture">68%</div>
+        <span class="card-status status-good">● Good</span>
+      </div>
+
+      <div class="card">
+        <div class="icon-wrapper">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="card-label">PH Level</div>
+        <div class="card-value" id="phLevel">6.5</div>
+        <span class="card-status status-balanced">● Balanced</span>
+      </div>
+
+      <div class="card">
+        <div class="icon-wrapper">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+          </svg>
+        </div>
+        <div class="card-label">Connected Sensors</div>
+        <div class="card-value" id="connectedSensors">12</div>
+        <span class="card-status status-online">● Online</span>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="system-status">
+      <div class="status-header">
+        <h2 class="status-title">System Status</h2>
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          Live
+        </div>
+      </div>
+      <p class="status-subtitle">All systems operational</p>
+
+      <div class="progress-item">
+        <div class="progress-header">
+          <span class="progress-label">Irrigation System</span>
+          <span class="progress-value" id="irrigation-value">95%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="irrigation-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="progress-item">
+        <div class="progress-header">
+          <span class="progress-label">Climate Control</span>
+          <span class="progress-value" id="climate-value">88%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="climate-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="progress-item">
+        <div class="progress-header">
+          <span class="progress-label">Soil Health</span>
+          <span class="progress-value" id="soil-value">92%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="soil-bar" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Animate progress bars on load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('irrigation-bar').style.width = '95%';
+        document.getElementById('climate-bar').style.width = '88%';
+        document.getElementById('soil-bar').style.width = '92%';
+      }, 100);
+    });
+
+    // Simulate real-time data updates
+    function updateSensorData() {
+      // Temperature (20-28°C)
+      const temp = (20 + Math.random() * 8).toFixed(1);
+      document.getElementById('temperature').textContent = temp + '°C';
+
+      // Soil Moisture (60-75%)
+      const moisture = (60 + Math.random() * 15).toFixed(0);
+      document.getElementById('soilMoisture').textContent = moisture + '%';
+
+      // PH Level (6.0-7.0)
+      const ph = (6.0 + Math.random() * 1.0).toFixed(1);
+      document.getElementById('phLevel').textContent = ph;
+
+      // Connected Sensors (10-12)
+      const sensors = Math.floor(10 + Math.random() * 3);
+      document.getElementById('connectedSensors').textContent = sensors;
+
+      // System Status (85-98%)
+      const irrigation = (85 + Math.random() * 13).toFixed(0);
+      const climate = (85 + Math.random() * 13).toFixed(0);
+      const soil = (85 + Math.random() * 13).toFixed(0);
+
+      document.getElementById('irrigation-value').textContent = irrigation + '%';
+      document.getElementById('climate-value').textContent = climate + '%';
+      document.getElementById('soil-value').textContent = soil + '%';
+
+      document.getElementById('irrigation-bar').style.width = irrigation + '%';
+      document.getElementById('climate-bar').style.width = climate + '%';
+      document.getElementById('soil-bar').style.width = soil + '%';
+    }
+
+    // Update every 5 seconds
+    setInterval(updateSensorData, 5000);
+  </script>
+</body>
+</html>
